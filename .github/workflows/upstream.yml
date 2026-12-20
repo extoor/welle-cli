@@ -1,0 +1,40 @@
+# Daily check for a new welle.io release (github.com/AlbrechtL/welle.io).
+# Fails (red badge, an error with the steps) when a latest release is newer than
+# upstream.env: the bump is done by hand, after reading the release notes.
+name: upstream
+
+on:
+  schedule:
+    - cron: '7 6 * * *'   # daily 06:07 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Latest upstream releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          . ./upstream.env
+          rc=0
+          # newer <repo> <built version> <variable prefix> <tag prefix>
+          newer() {
+            latest=$(gh release view -R "$1" --json tagName -q .tagName)
+            latest=${latest#[vV]}
+            echo "$1: built $2, latest $latest"
+            if [ "$latest" != "$2" ] && [ "$(printf '%s\n%s\n' "$2" "$latest" | sort -V | tail -n 1)" = "$latest" ]; then
+              echo "::error title=new $1 release::$latest is out (built: $2). Read its notes, set $3_VERSION, $3_COMMIT (git ls-remote --tags https://github.com/$1.git '$4$latest^{}' '$4$latest') and REVISION in upstream.env, run ./fetch-upstream.sh, add a CHANGELOG entry, push."
+              rc=1
+            fi
+          }
+          newer AlbrechtL/welle.io "$WELLE_VERSION" WELLE v
+          exit "$rc"
