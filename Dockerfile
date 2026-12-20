@@ -21,11 +21,13 @@ RUN test -n "$WELLE_VERSION" \
          -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CFLAGS" -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,relro,-z,now" \
     && cmake --build build \
     && strip build/welle-cli
-# root file system for the runtime image: the binary and every shared object ldd lists (the musl loader included)
-RUN mkdir -p /out/usr/bin \
+# root file system for the runtime image: the binary and every shared object ldd lists (the musl loader included).
+# Everything goes under /usr/lib: in distroless /lib is a symlink to usr/lib, so /lib/ld-musl-*.so.1 (the ELF
+# interpreter) still resolves, and a /lib directory would not copy over that symlink.
+RUN mkdir -p /out/usr/bin /out/usr/lib \
     && cp build/welle-cli /out/usr/bin/ \
     && ldd build/welle-cli | awk '{ p = ($2 == "=>") ? $3 : $1 } p ~ /^\// { print p }' | sort -u \
-       | while read -r lib; do mkdir -p "/out$(dirname "$lib")" && cp -L "$lib" "/out$lib" || exit 1; done \
+       | while read -r lib; do cp -L "$lib" "/out/usr/lib/$(basename "$lib")" || exit 1; done \
     && find /out -type f | sort
 
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
