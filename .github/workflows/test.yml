@@ -50,6 +50,19 @@ jobs:
           docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges welle-cli:scan -v > version.txt 2>&1
           cat version.txt
           grep -qF "$VERSION" version.txt
+      - name: Decoding does not crash (IQ noise file)
+        run: |
+          # 2.7-sec crashed with SIGSEGV (exit 139) on the first samples: musl thread stacks were too small
+          head -c 8192000 /dev/urandom > noise.u8.iq
+          docker run -d --name wc-iq --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --memory 256m --pids-limit 64 -v "$PWD/noise.u8.iq:/noise.u8.iq:ro" \
+            welle-cli:scan -f /noise.u8.iq -c 12C -T
+          sleep 15
+          state=$(docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' wc-iq)
+          docker logs wc-iq 2>&1 | grep -v 'SyncOnEndNull failed' | tail -n 20
+          docker rm -f wc-iq
+          echo "state: $state"
+          case "$state" in running*|"exited 0") ;; *) echo "welle-cli crashed while decoding"; exit 1 ;; esac
       - name: Web interface answers without a receiver
         run: |
           # rtl_tcp on a port where nothing listens: welle-cli keeps the web server up and reports no ensemble

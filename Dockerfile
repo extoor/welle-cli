@@ -19,7 +19,7 @@ RUN test -n "$WELLE_VERSION" \
     && cmake -B build -G Ninja -Wno-dev -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
          -DGIT_DESCRIBE="v$WELLE_VERSION" \
          -DBUILD_WELLE_IO=OFF -DBUILD_WELLE_CLI=ON -DRTLSDR=OFF -DAIRSPY=OFF -DSOAPYSDR=OFF -DFLAC=OFF \
-         -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CFLAGS" -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,relro,-z,now" \
+         -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CFLAGS" -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,relro,-z,now,-z,stack-size=8388608" \
     && cmake --build build \
     && strip build/welle-cli
 # root file system for the runtime image: the binary and every shared object ldd lists (the musl loader included).

@@ -3,6 +3,14 @@
 One entry per image release tag (`<welle.io-version>-sec[-r<n>]`, see upstream.env); the top one must match
 upstream.env (checked by the checks workflow).
 
+## 2.7-sec-r2
+
+2026-12-20
+
+- Fix: welle-cli crashed (SIGSEGV, exit 139) as soon as it received samples: musl gives new threads a 128 KiB stack,
+  too small for the OFDM decoder. The binary now asks for 8 MiB thread stacks (`-z stack-size`, as glibc).
+- Test: decode 15 s of an IQ noise file; the container must not crash.
+
 ## 2.7-sec
 
 2026-12-20
