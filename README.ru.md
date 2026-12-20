@@ -24,7 +24,7 @@ Upstream даёт только Dockerfile, который клонирует в�
 
 ```sh
 docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --memory 512m --pids-limit 128 \
-  -p 127.0.0.1:7979:7979 ghcr.io/extoor/welle-cli:2.7-sec@sha256:<digest> \
+  -p 127.0.0.1:7979:7979 ghcr.io/extoor/welle-cli:2.7-sec-r2@sha256:<digest> \
   -F rtl_tcp,<host>:1234 -c 12C -w 7979 -T
 ```
 
@@ -38,7 +38,7 @@ rtl_tcp обслуживает одного клиента за раз.
 SNR, усиление и станции (SId, битрейт, кодек, DLS, слайд-шоу):
 
 ```sh
-contrib/dab-scan.sh ghcr.io/extoor/welle-cli:2.7-sec@sha256:<digest> <host>:1234 scan 20
+contrib/dab-scan.sh ghcr.io/extoor/welle-cli:2.7-sec-r2@sha256:<digest> <host>:1234 scan 20
 python3 -I contrib/dab-summary.py scan
 ```
 
