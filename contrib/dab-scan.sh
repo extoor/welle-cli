@@ -19,8 +19,8 @@ name=welle-scan
 url="http://127.0.0.1:$port"
 all="5A 5B 5C 5D 6A 6B 6C 6D 7A 7B 7C 7D 8A 8B 8C 8D 9A 9B 9C 9D 10A 10N 10B 10C 10D
   11A 11N 11B 11C 11D 12A 12N 12B 12C 12D 13A 13B 13C 13D 13E 13F"
-channels=${6:-$all}
-case "$channels" in *[!0-9A-FN\ ]* | '') echo "bad channels '$channels'" >&2; exit 2 ;; esac
+channels=$(printf '%s' "${6:-$all}" | tr -s '[:space:]' ' ')
+case "$channels" in *[!0-9A-FN\ ]* | '' | ' ') echo "bad channels '$channels'" >&2; exit 2 ;; esac
 
 mkdir -p "$out"
 cleanup() { docker rm -f "$name" > /dev/null 2>&1 || true; }
