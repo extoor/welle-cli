@@ -3,7 +3,8 @@
 #   - only welle-cli (no Qt GUI), on Alpine pinned by digest instead of an unpinned clone of the default branch;
 #   - inputs: rtl_tcp and IQ files only (no librtlsdr, SoapySDR, Airspy, ALSA, PulseAudio): the receiver stays with
 #     an rtl_tcp server, so this image needs no USB device;
-#   - hardened compiler and linker flags, stripped;
+#   - hardened compiler and linker flags, stripped; CMAKE_POLICY_VERSION_MINIMUM=3.5 because CMake 4 refuses the
+#     cmake_minimum_required(VERSION 3.2) of welle.io 2.7;
 #   - runs on gcr.io/distroless/static-debian13:nonroot with the binary and the shared libraries it needs (musl,
 #     libstdc++, faad2, mpg123, lame, fftw) copied in: no shell, no package manager, 65532:65532, read-only root works.
 # The build context is the repository root; the upstream sources are in ./src.
@@ -15,7 +16,7 @@ WORKDIR /src
 COPY src/ ./
 ARG WELLE_VERSION
 RUN test -n "$WELLE_VERSION" \
-    && cmake -B build -G Ninja -Wno-dev -DCMAKE_BUILD_TYPE=Release \
+    && cmake -B build -G Ninja -Wno-dev -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
          -DBUILD_WELLE_IO=OFF -DBUILD_WELLE_CLI=ON -DRTLSDR=OFF -DAIRSPY=OFF -DSOAPYSDR=OFF -DFLAC=OFF \
          -DCMAKE_C_FLAGS="$CFLAGS" -DCMAKE_CXX_FLAGS="$CFLAGS" -DCMAKE_EXE_LINKER_FLAGS="-Wl,-z,relro,-z,now" \
     && cmake --build build \
