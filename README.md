@@ -33,8 +33,8 @@ rtl_tcp serves one client at a time.
 
 ## Band III scan
 
-[contrib/dab-scan.sh](contrib/dab-scan.sh) runs one container and retunes it over the web interface through every
-channel 5A–13F, saving `mux.json` per channel; [contrib/dab-summary.py](contrib/dab-summary.py) prints ensembles,
+[contrib/dab-scan.sh](contrib/dab-scan.sh) runs a short-lived container per channel 5A–13F (retuning
+over the web interface hangs in 2.7 on a channel without signal), saving `mux.json` and the log per channel; [contrib/dab-summary.py](contrib/dab-summary.py) prints ensembles,
 SNR, gain and services (SId, bitrate, codec, DLS, slideshow):
 
 ```sh

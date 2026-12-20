@@ -33,8 +33,8 @@ rtl_tcp обслуговує одного клієнта за раз.
 
 ## Скан Band III
 
-[contrib/dab-scan.sh](contrib/dab-scan.sh) запускає один контейнер і через веб-інтерфейс перебудовує його по всіх
-каналах 5A–13F, зберігаючи `mux.json` для кожного; [contrib/dab-summary.py](contrib/dab-summary.py) друкує ансамблі,
+[contrib/dab-scan.sh](contrib/dab-scan.sh) запускає окремий короткий контейнер на кожен канал 5A–13F (перебудова
+через веб-інтерфейс у 2.7 зависає на каналі без сигналу), зберігаючи `mux.json` і лог для кожного; [contrib/dab-summary.py](contrib/dab-summary.py) друкує ансамблі,
 SNR, підсилення і станції (SId, бітрейт, кодек, DLS, слайд-шоу):
 
 ```sh
